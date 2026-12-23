@@ -29,7 +29,7 @@ bash ~/storage/downloads/pg-install.sh
 ## 安装脚本会改动什么
 
 - 安装 Termux 依赖和独立的 Debian 12 容器 `manon-pg12`。需能访问 GitHub、软件源、容器镜像服务和 Google。
-- 从上游下载 ARM64 包，使用 GitHub 发行信息里的 SHA256 校验。缺少校验值或校验失败会停止。
+- 从上游直接下载 v0.3.16 ARM64 包，使用预先核对并固定的 GitHub 官方发行包 SHA256 校验，无需在手机上请求 GitHub Release API。校验失败会停止。
 - 在 `~/pg-test` 中保存程序和本机配置，创建 `$PREFIX/bin/pg`。检测到其他安装占用时停止。请勿为重试删除原目录。
 - 默认仅监听本机。第三方网页转接存在账号风险，请了解相关服务条款。不要上传密钥、登录链接、配置目录或未打码的截图。
 
