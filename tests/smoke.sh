@@ -8,11 +8,15 @@ export HOME=$root/home PREFIX=$root/usr
 mkdir -p "$HOME" "$PREFIX/bin"
 echo mock > "$root/aistudio2api"
 tar -czf "$root/pkg" -C "$root" aistudio2api
-jq -n --arg h "$(sha256sum "$root/pkg"|cut -d' ' -f1)" '{assets:[{name:"aistudio2api-v0.3.16-linux-arm64.tar.gz",digest:("sha256:"+$h)}]}' > "$root/meta"
+# 测试副本中使用模拟发行包的哈希，生产脚本中的官方哈希保持不变。
+mock_hash=$(sha256sum "$root/pkg" | cut -d" " -f1)
+sed "s/^hash=sha256:[0-9a-f]\\{64\\}$/hash=sha256:$mock_hash/" "$f" > "$root/install.sh"
+f="$root/install.sh"
+grep -Fxq "hash=sha256:$mock_hash" "$f"
 dpkg(){ echo aarch64; }
 pkg(){ :; }
 proot-distro(){ echo "$1" >> "$root/calls"; }
-curl(){ local to=${!#}; if [[ $to == */meta ]]; then cp "$root/meta" "$to"; else cp "$root/pkg" "$to"; fi; }
+curl(){ local to=${!#}; [[ "$to" == */pkg.gz ]] || return 1; cp "$root/pkg" "$to"; }
 export -f dpkg pkg proot-distro curl
 mkdir "$HOME/pg-test"
 if bash "$f"; then exit 1; fi
