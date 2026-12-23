@@ -1,0 +1,4 @@
+.env*
+pg-test/
+*.log
+*.tar.gz
