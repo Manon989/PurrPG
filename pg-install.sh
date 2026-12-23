@@ -27,15 +27,15 @@ tmp=$(mktemp -d "$dir/.install.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
 stage="1/4 Termux 依赖"; echo "$stage"
 pkg update -y
-pkg install -y proot-distro curl jq tar gzip coreutils
+pkg install -y proot-distro curl tar gzip coreutils
 stage="2/4 下载和校验 PG"; echo "$stage"
 repo=Mag1cFall/AIStudio2API
 asset=aistudio2api-v0.3.16-linux-arm64.tar.gz
 fetch(){ curl --proto '=https' --proto-redir '=https' -fSL --retry 3 --connect-timeout 25 "$1" -o "$2"; }
-fetch "https://api.github.com/repos/$repo/releases/tags/v0.3.16" "$tmp/meta"
-hash=$(jq -r --arg a "$asset" '.assets[] | select(.name==$a) | .digest // empty' "$tmp/meta")
-[[ "$hash" =~ ^sha256:[0-9a-f]{64}$ ]] || die "GitHub 未返回对应 ARM64 包的 SHA256，未安装程序。"
-fetch "https://github.com/$repo/releases/download/v0.3.16/$asset" "$tmp/pkg.gz"
+# SHA256 取自官方 v0.3.16 GitHub release 的 ARM64 asset digest。
+hash=sha256:54633849627a61e8a66663d5da2cb3351731c0b8dcf5565b7f23f253a8ded4bc
+echo "正在下载官方 ARM64 发行包（约 32 MB）……"
+fetch "https://github.com/$repo/releases/download/v0.3.16/$asset" "$tmp/pkg.gz" || die "官方发行包下载失败。请检查 GitHub Releases 的网络访问后重试。"
 printf '%s  %s\n' "${hash#sha256:}" "$tmp/pkg.gz" | sha256sum -c -
 member=$(tar -tzf "$tmp/pkg.gz" | grep -E '^(\./)?([A-Za-z0-9._-]+/)*aistudio2api$')
 [[ "$member" != *$'\n'* ]] || die "压缩包结构不符。"
